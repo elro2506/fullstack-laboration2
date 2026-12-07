@@ -32,3 +32,6 @@ Data skickas i följande format, i mitt fall detta exempel med hjälp av Thunder
 
 Alla tre fält är obligatoriska och datan valideras innan det ändras i databasen. Det kommer ett
 felmeddelande om valideringen inte uppfylls. Detta testas i Thunder Client.
+
+### GitHub-repo
+https://github.com/elro2506/fullstack-laboration2.git
