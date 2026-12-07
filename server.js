@@ -29,7 +29,26 @@ fastify.get('/resmal/:id', async (request, reply) => {
 
 //Lägga till nytt resmål
 fastify.post('/resmal', async (request, reply) => {
-    const { resmal, ar, besokt } = request.body;
+    const { resmal, ar, besokt } = request.body || {}; 
+
+    //Validerar data
+    if (typeof resmal !== 'string' || resmal.trim() === '' || resmal.length > 100) {
+        return reply.code(400).send({
+            message: "Du måste skriva ett resmål"
+        });
+    }
+
+    if (!Number.isInteger(ar)) {
+        return reply.code(400).send({
+            message: "Du måste skriva ett årtal"
+        });
+    }
+
+    if (typeof besokt !== 'boolean') {
+        return reply.code(400).send({
+            message: "Du måste ange om du varit på resmålet eller inte"
+        });
+    }
 
     const [result] = await fastify.mysql.query(
         'INSERT INTO resmal (resmal, ar, besokt) VALUES (?, ?, ?)',
@@ -48,7 +67,25 @@ fastify.post('/resmal', async (request, reply) => {
 //Uppdatera befintligt resmål
 fastify.put('/resmal/:id', async (request, reply) => {
     const id = Number(request.params.id);
-    const { resmal, ar, besokt } = request.body;
+    const { resmal, ar, besokt } = request.body || {};
+
+    if (typeof resmal !== 'string' || resmal.trim() === '' || resmal.length > 100) {
+        return reply.code(400).send({
+            message: "Du måste skriva ett resmål som är maximalt 100 tecken"
+        });
+    }
+
+    if (!Number.isInteger(ar)) {
+        return reply.code(400).send({
+            message: "Du måste skriva ett årtal"
+        });
+    }
+
+    if (typeof besokt !== 'boolean') {
+        return reply.code(400).send({
+            message: "Du måste ange om du besökt resmålet eller inte!"
+        });
+    }
 
     const [result] = await fastify.mysql.query(
         'UPDATE resmal SET resmal = ?, ar = ?, besokt = ? WHERE id = ?',
@@ -64,6 +101,7 @@ fastify.put('/resmal/:id', async (request, reply) => {
     return { message: "Resmålet är uppdaterat!" };
 });
 
+//Raderar ett resmål baserat på id:t
 fastify.delete('/resmal/:id', async (request, reply) => {
     const id = Number(request.params.id);
     const [result] = await fastify.mysql.query(
@@ -79,6 +117,7 @@ fastify.delete('/resmal/:id', async (request, reply) => {
     return { message: "Resmålet har raderats!"};
 });
 
+//Startar servern på port 3000
 fastify.listen({ port: 3000 }, err => {
     if (err) throw err
     console.log(`Servern körs på port ${fastify.server.address().port}`)
