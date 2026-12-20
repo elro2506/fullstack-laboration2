@@ -1,5 +1,10 @@
 const fastify = require('fastify')()
 
+fastify.register(require('@fastify/cors'), {
+    origin: 'http://localhost:5173',
+    methods: ['GET', 'POST', 'DELETE']
+});
+
 //Ansluter till databasen
 fastify.register(require('@fastify/mysql'), {
     promise: true,
